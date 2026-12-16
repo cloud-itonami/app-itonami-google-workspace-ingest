@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IngestStream } from './IngestStream.js';
+import type { ResidentActor } from './ResidentActor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,36 +17,32 @@ import type {
 
 export namespace IngestReceipt {
   export type PropertyKeys =
-    | 'completedAt'
-    | 'coveragePercent'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'emittedAt'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'receiptId'
-    | 'recordsProcessed'
-    | 'startedAt'
-    | 'streamId'
+    | 'isVerified'
+    | 'itemsProcessed'
+    | 'ontologyVerificationState'
+    | 'receiptDigest'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly stream: $SingleLinkAccessor<IngestStream>;
+    readonly residentActor: $SingleLinkAccessor<ResidentActor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompletedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly completedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CoveragePercent'
-     */
-    readonly coveragePercent: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,6 +58,18 @@ export namespace IngestReceipt {
     /**
      *   property status: active
      *
+     *   display name: 'EmittedAt'
+     */
+    readonly emittedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -74,27 +82,33 @@ export namespace IngestReceipt {
     /**
      *   property status: active
      *
-     *   display name: 'ReceiptId'
+     *   display name: 'IsVerified'
      */
-    readonly receiptId: $PropType['string'];
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordsProcessed'
+     *   display name: 'ItemsProcessed'
      */
-    readonly recordsProcessed: $PropType['integer'] | undefined;
+    readonly itemsProcessed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StartedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly startedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StreamId'
+     *   display name: 'ReceiptDigest'
      */
-    readonly streamId: $PropType['string'] | undefined;
+    readonly receiptDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface IngestReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IngestReceipt';
-  primaryKeyApiName: 'receiptId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IngestReceipt.ObjectSet;
     props: IngestReceipt.Props;
     linksType: IngestReceipt.Links;
     strictProps: IngestReceipt.StrictProps;
-    requiredProps: 'receiptId';
+    requiredProps: 'entityId';
     apiName: 'IngestReceipt';
-    description: 'A governance record produced after a successful stream sync, documenting coverage, cursor advancement, and timing.';
+    description: 'An immutable record emitted after a successful ingest cycle, documenting what was processed.';
     displayName: 'Ingest Receipt';
     icon: {
       type: 'blueprint';
@@ -146,30 +160,24 @@ export interface IngestReceipt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      stream: $ObjectMetadata.Link<IngestStream, false>;
+      residentActor: $ObjectMetadata.Link<ResidentActor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'receiptId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CompletedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CoveragePercent'
-       */
-      coveragePercent: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,6 +193,18 @@ export interface IngestReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EmittedAt'
+       */
+      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -197,27 +217,33 @@ export interface IngestReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReceiptId'
+       *   display name: 'IsVerified'
        */
-      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordsProcessed'
+       *   display name: 'ItemsProcessed'
        */
-      recordsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
+      itemsProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StartedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StreamId'
+       *   display name: 'ReceiptDigest'
        */
-      streamId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface IngestReceipt extends $ObjectTypeDefinition {
     };
     rid: 'ri.IngestReceipt';
     status: 'ACTIVE';
-    titleProperty: 'receiptId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const IngestReceipt = {
   type: 'object',
   apiName: 'IngestReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'receiptId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IngestReceipt',

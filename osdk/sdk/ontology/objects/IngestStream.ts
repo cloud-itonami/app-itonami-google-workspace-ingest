@@ -1,9 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WorkspaceTenant } from './WorkspaceTenant.js';
+import type { ResidentActor } from './ResidentActor.js';
 import type { CursorState } from './CursorState.js';
-import type { IngestReceipt } from './IngestReceipt.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,22 +19,23 @@ import type {
 export namespace IngestStream {
   export type PropertyKeys =
     | 'apiEndpoint'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cursorExpired'
-    | 'cursorType'
+    | 'cursorExpiryMode'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastCursorAdvance'
-    | 'streamId'
-    | 'tenantId'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'streamKind'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly cursorStates: CursorState.ObjectSet;
-    readonly receipts: IngestReceipt.ObjectSet;
-    readonly tenant: $SingleLinkAccessor<WorkspaceTenant>;
+    readonly residentActor: $SingleLinkAccessor<ResidentActor>;
   }
 
   export interface Props {
@@ -48,27 +48,33 @@ export namespace IngestStream {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CursorExpired'
+     *   display name: 'CursorExpiryMode'
      */
-    readonly cursorExpired: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CursorType'
-     */
-    readonly cursorType: $PropType['string'] | undefined;
+    readonly cursorExpiryMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -84,21 +90,27 @@ export namespace IngestStream {
     /**
      *   property status: active
      *
-     *   display name: 'LastCursorAdvance'
+     *   display name: 'LastSyncedAt'
      */
-    readonly lastCursorAdvance: $PropType['timestamp'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StreamId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly streamId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TenantId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tenantId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StreamKind'
+     */
+    readonly streamKind: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,16 +144,16 @@ export interface IngestStream extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IngestStream';
-  primaryKeyApiName: 'streamId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IngestStream.ObjectSet;
     props: IngestStream.Props;
     linksType: IngestStream.Links;
     strictProps: IngestStream.StrictProps;
-    requiredProps: 'streamId';
+    requiredProps: 'entityId';
     apiName: 'IngestStream';
-    description: 'One of the three delta-tracking streams (mail, files, calendar) managed by the importer actor. Each stream has its own cursor semantics.';
+    description: 'One of the three cursor-tracked streams (mail, files, calendar) within a resident actor.';
     displayName: 'Ingest Stream';
     icon: {
       type: 'blueprint';
@@ -150,18 +162,17 @@ export interface IngestStream extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       cursorStates: $ObjectMetadata.Link<CursorState, true>;
-      receipts: $ObjectMetadata.Link<IngestReceipt, true>;
-      tenant: $ObjectMetadata.Link<WorkspaceTenant, false>;
+      residentActor: $ObjectMetadata.Link<ResidentActor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'streamId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -173,27 +184,33 @@ export interface IngestStream extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CursorExpired'
+       *   display name: 'CursorExpiryMode'
        */
-      cursorExpired: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CursorType'
-       */
-      cursorType: $PropertyDef<'string', 'nullable', 'single'>;
+      cursorExpiryMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,21 +226,27 @@ export interface IngestStream extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastCursorAdvance'
+       *   display name: 'LastSyncedAt'
        */
-      lastCursorAdvance: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StreamId'
+       *   display name: 'OntologyVerificationState'
        */
-      streamId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TenantId'
+       *   display name: 'RepositoryAnchorId'
        */
-      tenantId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StreamKind'
+       */
+      streamKind: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -239,7 +262,7 @@ export interface IngestStream extends $ObjectTypeDefinition {
     };
     rid: 'ri.IngestStream';
     status: 'ACTIVE';
-    titleProperty: 'streamId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +272,7 @@ export const IngestStream = {
   type: 'object',
   apiName: 'IngestStream',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'streamId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IngestStream',

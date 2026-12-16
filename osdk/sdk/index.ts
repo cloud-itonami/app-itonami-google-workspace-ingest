@@ -12,9 +12,11 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   CursorState,
+  RepositoryAnchor,
   IngestGate,
   IngestReceipt,
   IngestStream,
+  SekaiShushuDomain,
   ResidentActor,
   WorkspaceTenant,
 } from './ontology/objects.js';

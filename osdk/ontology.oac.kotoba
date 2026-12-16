@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-google-workspace-ingest")
   (:iri-base "https://itonami.cloud/ns/google-workspace-ingest#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :google-workspace-ingest/WorkspaceTenant
     (:extends [:kotoba/Resource])
-    (:implements [:google-workspace-ingest/DomainGovernedArtifact])
-    (:primary-key :google-workspace-ingest/tenantId)
-    (:required [:google-workspace-ingest/tenantId :google-workspace-ingest/displayName :google-workspace-ingest/adminConsentGranted :google-workspace-ingest/throttleBudgetRemaining :google-workspace-ingest/lastSyncedAt :google-workspace-ingest/residentId])
-    (:invariant "Each IngestStream must have exactly one active CursorState; a cursor cannot be both expired and non-expired simultaneously.")
-    (:meaning "Defines the three distinct cursor semantics (startHistoryId, pageToken, syncToken) and their respective expiry conditions."))
-
-  (class :google-workspace-ingest/IngestStream
-    (:extends [:kotoba/Resource])
-    (:implements [:google-workspace-ingest/DomainGovernedArtifact])
-    (:primary-key :google-workspace-ingest/streamId)
-    (:required [:google-workspace-ingest/streamId :google-workspace-ingest/apiEndpoint :google-workspace-ingest/cursorType :google-workspace-ingest/cursorExpired :google-workspace-ingest/lastCursorAdvance :google-workspace-ingest/tenantId])
-    (:invariant "httpDisabled and credentialFree are always true; defaultPolicy is always deny.")
-    (:meaning "Enforces that no tenant or stream may execute unless explicitly allowlisted; HTTP and credentials are never held at the gate."))
-
-  (class :google-workspace-ingest/CursorState
-    (:extends [:kotoba/Resource])
-    (:implements [:google-workspace-ingest/DomainGovernedArtifact])
-    (:primary-key :google-workspace-ingest/cursorStateId)
-    (:required [:google-workspace-ingest/cursorStateId :google-workspace-ingest/cursorValue :google-workspace-ingest/expiryReason :google-workspace-ingest/requiresFullReread :google-workspace-ingest/lastUpdated :google-workspace-ingest/streamId])
-    (:invariant "For any WorkspaceTenant, there exists at most one active ResidentActor linked via residentActorServesTenant.")
-    (:meaning "Ensures exactly one resident actor runs per tenant to prevent cursor contention, credential proliferation, and throttle budget fragmentation"))
-
-  (class :google-workspace-ingest/IngestGate
-    (:extends [:kotoba/Resource])
-    (:implements [:google-workspace-ingest/DomainGovernedArtifact])
-    (:primary-key :google-workspace-ingest/gateId)
-    (:required [:google-workspace-ingest/gateId :google-workspace-ingest/defaultPolicy :google-workspace-ingest/allowlistedTenants :google-workspace-ingest/httpDisabled :google-workspace-ingest/credentialFree :google-workspace-ingest/residentId])
-    (:invariant "An IngestReceipt must have both startedAt and completedAt populated; coveragePercent must be between 0.0 and 100.0.")
-    (:meaning "Records the outcome of each sync cycle as an auditable artifact, enabling coverage tracking and compliance reporting."))
-
-  (class :google-workspace-ingest/IngestReceipt
-    (:extends [:kotoba/Resource])
-    (:implements [:google-workspace-ingest/DomainGovernedArtifact])
-    (:primary-key :google-workspace-ingest/receiptId)
-    (:required [:google-workspace-ingest/receiptId :google-workspace-ingest/recordsProcessed :google-workspace-ingest/coveragePercent :google-workspace-ingest/startedAt :google-workspace-ingest/completedAt :google-workspace-ingest/streamId])
-    (:invariant "Each IngestStream has a fixed cursorType that matches its apiEndpoint; cursorType cannot change after creation.")
-    (:meaning "Acknowledges that Gmail, Drive, and Calendar have fundamentally different cursor mechanisms and expiry behaviors, preventing parameterizatio"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :google-workspace-ingest/entityId)
+    (:required [:google-workspace-ingest/entityId :google-workspace-ingest/tenantDomain :google-workspace-ingest/adminConsentGranted :google-workspace-ingest/lastProvisionedAt :google-workspace-ingest/isicCode])
+    (:invariant "A CursorState must never transition from expired back to active without a full replay completing first.")
+    (:meaning "governed-state-machine"))
 
   (class :google-workspace-ingest/ResidentActor
     (:extends [:kotoba/Resource])
-    (:implements [:google-workspace-ingest/DomainGovernedArtifact])
-    (:primary-key :google-workspace-ingest/residentId)
-    (:required [:google-workspace-ingest/residentId :google-workspace-ingest/actorManifestRef :google-workspace-ingest/blueprintId :google-workspace-ingest/isicCode :google-workspace-ingest/active])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :google-workspace-ingest/entityId)
+    (:required [:google-workspace-ingest/entityId :google-workspace-ingest/actorLabel :google-workspace-ingest/isActive :google-workspace-ingest/activatedAt :google-workspace-ingest/deactivatedAt])
+    (:invariant "An IngestGate defaults to isAllowlisted=false; no ResidentActor may ingest without an explicit allowlist toggle.")
+    (:meaning "deny-by-default-guard"))
+
+  (class :google-workspace-ingest/IngestStream
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :google-workspace-ingest/entityId)
+    (:required [:google-workspace-ingest/entityId :google-workspace-ingest/streamKind :google-workspace-ingest/apiEndpoint :google-workspace-ingest/cursorExpiryMode :google-workspace-ingest/lastSyncedAt])
+    (:invariant "Each IngestStream maintains exactly one active CursorState; cursor values are never shared across streams.")
+    (:meaning "per-stream-cursor-boundary"))
+
+  (class :google-workspace-ingest/CursorState
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :google-workspace-ingest/entityId)
+    (:required [:google-workspace-ingest/entityId :google-workspace-ingest/cursorValue :google-workspace-ingest/isExpired :google-workspace-ingest/expiredAt :google-workspace-ingest/lastAdvancedAt])
+    (:invariant "An IngestReceipt, once emitted, is immutable; its receiptDigest must match the original payload hash.")
+    (:meaning "append-only-audit"))
+
+  (class :google-workspace-ingest/IngestGate
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :google-workspace-ingest/entityId)
+    (:required [:google-workspace-ingest/entityId :google-workspace-ingest/isAllowlisted :google-workspace-ingest/lastToggledAt :google-workspace-ingest/statusLabel])
+    (:invariant "A WorkspaceTenant has at most one active ResidentActor; a second activation requires deactivating the first.")
+    (:meaning "one-to-one-residency"))
+
+  (class :google-workspace-ingest/IngestReceipt
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :google-workspace-ingest/entityId)
+    (:required [:google-workspace-ingest/entityId :google-workspace-ingest/receiptDigest :google-workspace-ingest/itemsProcessed :google-workspace-ingest/emittedAt :google-workspace-ingest/isVerified])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "The single resident actor per tenant that runs the importer. Bots read from it but never execute it directly."))
+    (:meaning "An immutable record emitted after a successful ingest cycle, documenting what was processed."))
 
-  (relation :google-workspace-ingest/tenantHasStreams
+  (relation :google-workspace-ingest/tenantHasResident
     (:from :google-workspace-ingest/WorkspaceTenant)
-    (:to :google-workspace-ingest/IngestStream)
-    (:foreign-key :google-workspace-ingest/tenantId))
+    (:to :google-workspace-ingest/ResidentActor)
+    (:foreign-key :google-workspace-ingest/entityId))
 
-  (relation :google-workspace-ingest/streamHasCursorState
+  (relation :google-workspace-ingest/residentOwnsStreams
+    (:from :google-workspace-ingest/ResidentActor)
+    (:to :google-workspace-ingest/IngestStream)
+    (:foreign-key :google-workspace-ingest/entityId))
+
+  (relation :google-workspace-ingest/streamTracksCursor
     (:from :google-workspace-ingest/IngestStream)
     (:to :google-workspace-ingest/CursorState)
-    (:foreign-key :google-workspace-ingest/streamId))
+    (:foreign-key :google-workspace-ingest/entityId))
 
-  (relation :google-workspace-ingest/streamProducedReceipt
-    (:from :google-workspace-ingest/IngestStream)
-    (:to :google-workspace-ingest/IngestReceipt)
-    (:foreign-key :google-workspace-ingest/streamId))
-
-  (relation :google-workspace-ingest/residentActorGatedBy
-    (:from :google-workspace-ingest/ResidentActor)
+  (relation :google-workspace-ingest/tenantGuardedByGate
+    (:from :google-workspace-ingest/WorkspaceTenant)
     (:to :google-workspace-ingest/IngestGate)
-    (:foreign-key :google-workspace-ingest/residentId))
+    (:foreign-key :google-workspace-ingest/entityId))
 
-  (relation :google-workspace-ingest/residentActorServesTenant
+  (relation :google-workspace-ingest/residentEmitsReceipt
     (:from :google-workspace-ingest/ResidentActor)
-    (:to :google-workspace-ingest/WorkspaceTenant)
-    (:foreign-key :google-workspace-ingest/residentId))
+    (:to :google-workspace-ingest/IngestReceipt)
+    (:foreign-key :google-workspace-ingest/entityId))
+
+  (cross-relation :google-workspace-ingest/googleWorkspaceIngestToRepositoryAnchor
+    (:from :google-workspace-ingest/WorkspaceTenant)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :google-workspace-ingest/repositoryAnchorId))
+
+  (cross-relation :google-workspace-ingest/googleWorkspaceIngestToCanonicalParent
+    (:from :google-workspace-ingest/WorkspaceTenant)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :google-workspace-ingest/canonicalTargetId))
 
   (action :google-workspace-ingest/advance-cursor
     (:target :google-workspace-ingest/CursorState)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Advance the cursor value for a stream after a successful delta fetch, recording the new token and resetting expiry flags."))
+    (:meaning "Advance the cursor value for an ingest stream after a successful incremental read."))
 
   (action :google-workspace-ingest/mark-cursor-expired
     (:target :google-workspace-ingest/CursorState)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Flag a cursor as expired when the API returns a 404 (too old), 410 (gone), or when a newStartPageToken is received."))
-
-  (action :google-workspace-ingest/emit-ingest-receipt
-    (:target :google-workspace-ingest/IngestReceipt)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Produce a governance receipt after a stream sync completes, recording records processed, coverage, and timing."))
-
-  (action :google-workspace-ingest/toggle-gate-allowlist
-    (:target :google-workspace-ingest/IngestGate)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Add or remove a tenant ID from the gate's allowlist to control which tenants may execute the importer."))
+    (:meaning "Mark a cursor as expired, triggering a full replay on the next sync cycle."))
 
   (action :google-workspace-ingest/deactivate-resident
     (:target :google-workspace-ingest/ResidentActor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a resident actor as inactive, halting all stream processing for its associated tenant."))
+    (:meaning "Deactivate a resident actor, halting all ingest activity for its tenant."))
+
+  (action :google-workspace-ingest/toggle-gate-allowlist
+    (:target :google-workspace-ingest/IngestGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Toggle the allowlist status of an ingest gate to permit or deny ingestion."))
+
+  (action :google-workspace-ingest/emit-ingest-receipt
+    (:target :google-workspace-ingest/IngestReceipt)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Emit a new ingest receipt recording the outcome of a completed ingest cycle."))
 
 )

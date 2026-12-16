@@ -1,8 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IngestStream } from './IngestStream.js';
 import type { ResidentActor } from './ResidentActor.js';
+import type { IngestGate } from './IngestGate.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +21,25 @@ import type {
 export namespace WorkspaceTenant {
   export type PropertyKeys =
     | 'adminConsentGranted'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'displayName'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastSyncedAt'
-    | 'residentId'
-    | 'tenantId'
-    | 'throttleBudgetRemaining'
+    | 'isicCode'
+    | 'lastProvisionedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'tenantDomain'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ingestStreams: IngestStream.ObjectSet;
-    readonly residentActors: $SingleLinkAccessor<ResidentActor>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly ingestGates: IngestGate.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly residentActors: ResidentActor.ObjectSet;
   }
 
   export interface Props {
@@ -46,21 +52,27 @@ export namespace WorkspaceTenant {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DisplayName'
-     */
-    readonly displayName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -76,27 +88,33 @@ export namespace WorkspaceTenant {
     /**
      *   property status: active
      *
-     *   display name: 'LastSyncedAt'
+     *   display name: 'IsicCode'
      */
-    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
+    readonly isicCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResidentId'
+     *   display name: 'LastProvisionedAt'
      */
-    readonly residentId: $PropType['string'] | undefined;
+    readonly lastProvisionedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TenantId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly tenantId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ThrottleBudgetRemaining'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly throttleBudgetRemaining: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TenantDomain'
+     */
+    readonly tenantDomain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,16 +148,16 @@ export interface WorkspaceTenant extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'WorkspaceTenant';
-  primaryKeyApiName: 'tenantId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: WorkspaceTenant.ObjectSet;
     props: WorkspaceTenant.Props;
     linksType: WorkspaceTenant.Links;
     strictProps: WorkspaceTenant.StrictProps;
-    requiredProps: 'tenantId';
+    requiredProps: 'entityId';
     apiName: 'WorkspaceTenant';
-    description: 'A single Google Workspace tenant that the importer actor is scoped to. Holds the admin consent grant and throttle budget.';
+    description: 'A single Google Workspace tenant governed by one resident actor and one ingest gate.';
     displayName: 'Workspace Tenant';
     icon: {
       type: 'blueprint';
@@ -148,17 +166,19 @@ export interface WorkspaceTenant extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ingestStreams: $ObjectMetadata.Link<IngestStream, true>;
-      residentActors: $ObjectMetadata.Link<ResidentActor, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      ingestGates: $ObjectMetadata.Link<IngestGate, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      residentActors: $ObjectMetadata.Link<ResidentActor, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'tenantId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -170,21 +190,27 @@ export interface WorkspaceTenant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DisplayName'
-       */
-      displayName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +226,33 @@ export interface WorkspaceTenant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastSyncedAt'
+       *   display name: 'IsicCode'
        */
-      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResidentId'
+       *   display name: 'LastProvisionedAt'
        */
-      residentId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastProvisionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TenantId'
+       *   display name: 'OntologyVerificationState'
        */
-      tenantId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ThrottleBudgetRemaining'
+       *   display name: 'RepositoryAnchorId'
        */
-      throttleBudgetRemaining: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TenantDomain'
+       */
+      tenantDomain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +268,7 @@ export interface WorkspaceTenant extends $ObjectTypeDefinition {
     };
     rid: 'ri.WorkspaceTenant';
     status: 'ACTIVE';
-    titleProperty: 'tenantId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +278,7 @@ export const WorkspaceTenant = {
   type: 'object',
   apiName: 'WorkspaceTenant',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'tenantId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.WorkspaceTenant',

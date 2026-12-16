@@ -11,22 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deactivateResident {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    active: {
-      displayName: 'Active';
+    activatedAt: {
+      displayName: 'ActivatedAt';
       multiplicity: false;
-      nullable: true;
-      type: 'boolean';
+      nullable: false;
+      type: 'timestamp';
     };
-    actorManifestRef: {
-      displayName: 'ActorManifestRef';
+    actorLabel: {
+      displayName: 'ActorLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    blueprintId: {
-      displayName: 'BlueprintId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -35,11 +35,23 @@ export namespace deactivateResident {
       nullable: false;
       type: 'timestamp';
     };
+    deactivatedAt: {
+      displayName: 'DeactivatedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,16 +65,22 @@ export namespace deactivateResident {
       nullable: false;
       type: 'string';
     };
-    isicCode: {
-      displayName: 'IsicCode';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
-    residentId: {
-      displayName: 'ResidentId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,26 +98,32 @@ export namespace deactivateResident {
   };
 
   /**
-   * Mark a resident actor as inactive, halting all stream processing for its associated tenant.
+   * Deactivate a resident actor, halting all ingest activity for its tenant.
    */
   export interface Params {
-    readonly active?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly activatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly actorManifestRef: ActionParam.PrimitiveType<'string'>;
+    readonly actorLabel: ActionParam.PrimitiveType<'string'>;
 
-    readonly blueprintId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
+    readonly deactivatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isicCode: ActionParam.PrimitiveType<'string'>;
+    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly residentId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace deactivateResident {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a resident actor as inactive, halting all stream processing for its associated tenant.
+     * Deactivate a resident actor, halting all ingest activity for its tenant.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deactivateResident.Params,
@@ -124,28 +148,31 @@ export namespace deactivateResident {
 }
 
 /**
- * Mark a resident actor as inactive, halting all stream processing for its associated tenant.
+ * Deactivate a resident actor, halting all ingest activity for its tenant.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [active]
- * @param {ActionParam.PrimitiveType<"string">} actorManifestRef
- * @param {ActionParam.PrimitiveType<"string">} blueprintId
+ * @param {ActionParam.PrimitiveType<"timestamp">} activatedAt
+ * @param {ActionParam.PrimitiveType<"string">} actorLabel
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [deactivatedAt]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} isicCode
- * @param {ActionParam.PrimitiveType<"string">} residentId
+ * @param {ActionParam.PrimitiveType<"boolean">} isActive
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deactivateResident extends ActionDefinition<deactivateResident.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deactivateResident';
-    description: 'Mark a resident actor as inactive, halting all stream processing for its associated tenant.';
+    description: 'Deactivate a resident actor, halting all ingest activity for its tenant.';
     displayName: 'Deactivate Resident';
     modifiedEntities: {
       ResidentActor: {

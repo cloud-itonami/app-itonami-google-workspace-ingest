@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IngestGate } from './IngestGate.js';
 import type { WorkspaceTenant } from './WorkspaceTenant.js';
+import type { IngestStream } from './IngestStream.js';
+import type { IngestReceipt } from './IngestReceipt.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,42 +19,46 @@ import type {
 
 export namespace ResidentActor {
   export type PropertyKeys =
-    | 'active'
-    | 'actorManifestRef'
-    | 'blueprintId'
+    | 'activatedAt'
+    | 'actorLabel'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'deactivatedAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isicCode'
-    | 'residentId'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gates: IngestGate.ObjectSet;
-    readonly servedTenants: WorkspaceTenant.ObjectSet;
+    readonly ingestReceipts: IngestReceipt.ObjectSet;
+    readonly ingestStreams: IngestStream.ObjectSet;
+    readonly tenant: $SingleLinkAccessor<WorkspaceTenant>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Active'
+     *   display name: 'ActivatedAt'
      */
-    readonly active: $PropType['boolean'] | undefined;
+    readonly activatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ActorManifestRef'
+     *   display name: 'ActorLabel'
      */
-    readonly actorManifestRef: $PropType['string'] | undefined;
+    readonly actorLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BlueprintId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly blueprintId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,9 +68,21 @@ export namespace ResidentActor {
     /**
      *   property status: active
      *
+     *   display name: 'DeactivatedAt'
+     */
+    readonly deactivatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,15 +98,21 @@ export namespace ResidentActor {
     /**
      *   property status: active
      *
-     *   display name: 'IsicCode'
+     *   display name: 'IsActive'
      */
-    readonly isicCode: $PropType['string'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResidentId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly residentId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,16 +146,16 @@ export interface ResidentActor extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ResidentActor';
-  primaryKeyApiName: 'residentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ResidentActor.ObjectSet;
     props: ResidentActor.Props;
     linksType: ResidentActor.Links;
     strictProps: ResidentActor.StrictProps;
-    requiredProps: 'residentId';
+    requiredProps: 'entityId';
     apiName: 'ResidentActor';
-    description: 'The single resident actor per tenant that runs the importer. Bots read from it but never execute it directly.';
+    description: 'A per-tenant resident process that reads workspace data through the gate without sending HTTP or holding credentials.';
     displayName: 'Resident Actor';
     icon: {
       type: 'blueprint';
@@ -141,37 +164,38 @@ export interface ResidentActor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gates: $ObjectMetadata.Link<IngestGate, true>;
-      servedTenants: $ObjectMetadata.Link<WorkspaceTenant, true>;
+      ingestReceipts: $ObjectMetadata.Link<IngestReceipt, true>;
+      ingestStreams: $ObjectMetadata.Link<IngestStream, true>;
+      tenant: $ObjectMetadata.Link<WorkspaceTenant, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'residentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Active'
+       *   display name: 'ActivatedAt'
        */
-      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      activatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ActorManifestRef'
+       *   display name: 'ActorLabel'
        */
-      actorManifestRef: $PropertyDef<'string', 'nullable', 'single'>;
+      actorLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BlueprintId'
+       *   display name: 'CanonicalTargetId'
        */
-      blueprintId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,9 +205,21 @@ export interface ResidentActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'DeactivatedAt'
+       */
+      deactivatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +235,21 @@ export interface ResidentActor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicCode'
+       *   display name: 'IsActive'
        */
-      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResidentId'
+       *   display name: 'OntologyVerificationState'
        */
-      residentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,7 +265,7 @@ export interface ResidentActor extends $ObjectTypeDefinition {
     };
     rid: 'ri.ResidentActor';
     status: 'ACTIVE';
-    titleProperty: 'residentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +275,7 @@ export const ResidentActor = {
   type: 'object',
   apiName: 'ResidentActor',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'residentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ResidentActor',

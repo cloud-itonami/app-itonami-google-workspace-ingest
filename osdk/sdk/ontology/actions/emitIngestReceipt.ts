@@ -11,17 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace emitIngestReceipt {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    completedAt: {
-      displayName: 'CompletedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
-    };
-    coveragePercent: {
-      displayName: 'CoveragePercent';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,6 +29,18 @@ export namespace emitIngestReceipt {
       nullable: false;
       type: 'boolean';
     };
+    emittedAt: {
+      displayName: 'EmittedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,26 +53,32 @@ export namespace emitIngestReceipt {
       nullable: false;
       type: 'string';
     };
-    receiptId: {
-      displayName: 'ReceiptId';
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
-    recordsProcessed: {
-      displayName: 'RecordsProcessed';
+    itemsProcessed: {
+      displayName: 'ItemsProcessed';
       multiplicity: false;
       nullable: false;
       type: 'integer';
     };
-    startedAt: {
-      displayName: 'StartedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    receiptDigest: {
+      displayName: 'ReceiptDigest';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
     };
-    streamId: {
-      displayName: 'StreamId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace emitIngestReceipt {
   };
 
   /**
-   * Produce a governance receipt after a stream sync completes, recording records processed, coverage, and timing.
+   * Emit a new ingest receipt recording the outcome of a completed ingest cycle.
    */
   export interface Params {
-    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly coveragePercent: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly emittedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly receiptId: ActionParam.PrimitiveType<'string'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly recordsProcessed: ActionParam.PrimitiveType<'integer'>;
+    readonly itemsProcessed: ActionParam.PrimitiveType<'integer'>;
 
-    readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly streamId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly receiptDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace emitIngestReceipt {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produce a governance receipt after a stream sync completes, recording records processed, coverage, and timing.
+     * Emit a new ingest receipt recording the outcome of a completed ingest cycle.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: emitIngestReceipt.Params,
@@ -132,29 +148,31 @@ export namespace emitIngestReceipt {
 }
 
 /**
- * Produce a governance receipt after a stream sync completes, recording records processed, coverage, and timing.
+ * Emit a new ingest receipt recording the outcome of a completed ingest cycle.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
- * @param {ActionParam.PrimitiveType<"double">} coveragePercent
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} emittedAt
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} receiptId
- * @param {ActionParam.PrimitiveType<"integer">} recordsProcessed
- * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
- * @param {ActionParam.PrimitiveType<"string">} [streamId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"integer">} itemsProcessed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} receiptDigest
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface emitIngestReceipt extends ActionDefinition<emitIngestReceipt.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'emitIngestReceipt';
-    description: 'Produce a governance receipt after a stream sync completes, recording records processed, coverage, and timing.';
+    description: 'Emit a new ingest receipt recording the outcome of a completed ingest cycle.';
     displayName: 'Emit Ingest Receipt';
     modifiedEntities: {
       IngestReceipt: {
