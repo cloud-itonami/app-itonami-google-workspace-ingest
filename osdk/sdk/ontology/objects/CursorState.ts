@@ -17,36 +17,38 @@ import type {
 
 export namespace CursorState {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'cursorStateId'
     | 'cursorValue'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'expiryReason'
+    | 'expiredAt'
     | 'governanceStatus'
-    | 'lastUpdated'
-    | 'requiresFullReread'
-    | 'streamId'
+    | 'isExpired'
+    | 'lastAdvancedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly stream: $SingleLinkAccessor<IngestStream>;
+    readonly ingestStream: $SingleLinkAccessor<IngestStream>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CursorStateId'
+     *   display name: 'CreatedAt'
      */
-    readonly cursorStateId: $PropType['string'];
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +64,21 @@ export namespace CursorState {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExpiryReason'
+     *   display name: 'ExpiredAt'
      */
-    readonly expiryReason: $PropType['string'] | undefined;
+    readonly expiredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +88,27 @@ export namespace CursorState {
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdated'
+     *   display name: 'IsExpired'
      */
-    readonly lastUpdated: $PropType['timestamp'] | undefined;
+    readonly isExpired: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiresFullReread'
+     *   display name: 'LastAdvancedAt'
      */
-    readonly requiresFullReread: $PropType['boolean'] | undefined;
+    readonly lastAdvancedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'StreamId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly streamId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +142,16 @@ export interface CursorState extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CursorState';
-  primaryKeyApiName: 'cursorStateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CursorState.ObjectSet;
     props: CursorState.Props;
     linksType: CursorState.Links;
     strictProps: CursorState.StrictProps;
-    requiredProps: 'cursorStateId';
+    requiredProps: 'entityId';
     apiName: 'CursorState';
-    description: 'The persisted cursor value for a given ingest stream, including expiry tracking and re-read triggers.';
+    description: 'The current cursor position for a single ingest stream, tracking incremental data retrieval.';
     displayName: 'Cursor State';
     icon: {
       type: 'blueprint';
@@ -146,30 +160,30 @@ export interface CursorState extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      stream: $ObjectMetadata.Link<IngestStream, false>;
+      ingestStream: $ObjectMetadata.Link<IngestStream, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'cursorStateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CursorStateId'
-       */
-      cursorStateId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +199,21 @@ export interface CursorState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExpiryReason'
+       *   display name: 'ExpiredAt'
        */
-      expiryReason: $PropertyDef<'string', 'nullable', 'single'>;
+      expiredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +223,27 @@ export interface CursorState extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdated'
+       *   display name: 'IsExpired'
        */
-      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isExpired: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiresFullReread'
+       *   display name: 'LastAdvancedAt'
        */
-      requiresFullReread: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastAdvancedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'StreamId'
+       *   display name: 'OntologyVerificationState'
        */
-      streamId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +259,7 @@ export interface CursorState extends $ObjectTypeDefinition {
     };
     rid: 'ri.CursorState';
     status: 'ACTIVE';
-    titleProperty: 'cursorStateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +269,7 @@ export const CursorState = {
   type: 'object',
   apiName: 'CursorState',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'cursorStateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CursorState',

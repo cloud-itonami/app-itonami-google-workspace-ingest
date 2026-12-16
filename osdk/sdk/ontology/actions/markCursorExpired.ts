@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace markCursorExpired {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    cursorStateId: {
-      displayName: 'CursorStateId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     cursorValue: {
       displayName: 'CursorValue';
@@ -35,17 +35,23 @@ export namespace markCursorExpired {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    expiryReason: {
-      displayName: 'ExpiryReason';
+    expiredAt: {
+      displayName: 'ExpiredAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,20 +59,26 @@ export namespace markCursorExpired {
       nullable: false;
       type: 'string';
     };
-    lastUpdated: {
-      displayName: 'LastUpdated';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    requiresFullReread: {
-      displayName: 'RequiresFullReread';
+    isExpired: {
+      displayName: 'IsExpired';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    streamId: {
-      displayName: 'StreamId';
+    lastAdvancedAt: {
+      displayName: 'LastAdvancedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace markCursorExpired {
   };
 
   /**
-   * Flag a cursor as expired when the API returns a 404 (too old), 410 (gone), or when a newStartPageToken is received.
+   * Mark a cursor as expired, triggering a full replay on the next sync cycle.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cursorStateId: ActionParam.PrimitiveType<'string'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly cursorValue: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly expiryReason: ActionParam.PrimitiveType<'string'>;
+    readonly expiredAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastUpdated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isExpired: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly requiresFullReread: ActionParam.PrimitiveType<'boolean'>;
+    readonly lastAdvancedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly streamId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace markCursorExpired {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Flag a cursor as expired when the API returns a 404 (too old), 410 (gone), or when a newStartPageToken is received.
+     * Mark a cursor as expired, triggering a full replay on the next sync cycle.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: markCursorExpired.Params,
@@ -132,29 +148,31 @@ export namespace markCursorExpired {
 }
 
 /**
- * Flag a cursor as expired when the API returns a 404 (too old), 410 (gone), or when a newStartPageToken is received.
+ * Mark a cursor as expired, triggering a full replay on the next sync cycle.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} cursorStateId
  * @param {ActionParam.PrimitiveType<"string">} cursorValue
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} expiryReason
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiredAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUpdated]
- * @param {ActionParam.PrimitiveType<"boolean">} requiresFullReread
- * @param {ActionParam.PrimitiveType<"string">} [streamId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isExpired
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastAdvancedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface markCursorExpired extends ActionDefinition<markCursorExpired.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'markCursorExpired';
-    description: 'Flag a cursor as expired when the API returns a 404 (too old), 410 (gone), or when a newStartPageToken is received.';
+    description: 'Mark a cursor as expired, triggering a full replay on the next sync cycle.';
     displayName: 'Mark Cursor Expired';
     modifiedEntities: {
       CursorState: {

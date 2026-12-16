@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ResidentActor } from './ResidentActor.js';
+import type { WorkspaceTenant } from './WorkspaceTenant.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,31 @@ import type {
 
 export namespace IngestGate {
   export type PropertyKeys =
-    | 'allowlistedTenants'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'credentialFree'
-    | 'defaultPolicy'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'gateId'
     | 'governanceStatus'
-    | 'httpDisabled'
-    | 'residentId'
+    | 'isAllowlisted'
+    | 'lastToggledAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly residentActors: $SingleLinkAccessor<ResidentActor>;
+    readonly tenant: $SingleLinkAccessor<WorkspaceTenant>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllowlistedTenants'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allowlistedTenants: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,21 +51,15 @@ export namespace IngestGate {
     /**
      *   property status: active
      *
-     *   display name: 'CredentialFree'
-     */
-    readonly credentialFree: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DefaultPolicy'
-     */
-    readonly defaultPolicy: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -74,27 +69,39 @@ export namespace IngestGate {
     /**
      *   property status: active
      *
-     *   display name: 'GateId'
-     */
-    readonly gateId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HttpDisabled'
+     *   display name: 'IsAllowlisted'
      */
-    readonly httpDisabled: $PropType['boolean'] | undefined;
+    readonly isAllowlisted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResidentId'
+     *   display name: 'LastToggledAt'
      */
-    readonly residentId: $PropType['string'] | undefined;
+    readonly lastToggledAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +135,16 @@ export interface IngestGate extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IngestGate';
-  primaryKeyApiName: 'gateId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IngestGate.ObjectSet;
     props: IngestGate.Props;
     linksType: IngestGate.Links;
     strictProps: IngestGate.StrictProps;
-    requiredProps: 'gateId';
+    requiredProps: 'entityId';
     apiName: 'IngestGate';
-    description: 'The deny-by-default gate that sits in front of the importer actor, controlling which tenants and streams are permitted to execute.';
+    description: 'A deny-by-default gate controlling whether a resident actor may proceed with ingestion for a tenant.';
     displayName: 'Ingest Gate';
     icon: {
       type: 'blueprint';
@@ -146,24 +153,24 @@ export interface IngestGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      residentActors: $ObjectMetadata.Link<ResidentActor, false>;
+      tenant: $ObjectMetadata.Link<WorkspaceTenant, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'gateId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AllowlistedTenants'
+       *   display name: 'CanonicalTargetId'
        */
-      allowlistedTenants: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +180,15 @@ export interface IngestGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CredentialFree'
-       */
-      credentialFree: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DefaultPolicy'
-       */
-      defaultPolicy: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +198,39 @@ export interface IngestGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GateId'
-       */
-      gateId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HttpDisabled'
+       *   display name: 'IsAllowlisted'
        */
-      httpDisabled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isAllowlisted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResidentId'
+       *   display name: 'LastToggledAt'
        */
-      residentId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastToggledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +246,7 @@ export interface IngestGate extends $ObjectTypeDefinition {
     };
     rid: 'ri.IngestGate';
     status: 'ACTIVE';
-    titleProperty: 'gateId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +256,7 @@ export const IngestGate = {
   type: 'object',
   apiName: 'IngestGate',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'gateId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IngestGate',

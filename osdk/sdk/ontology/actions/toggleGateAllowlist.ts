@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace toggleGateAllowlist {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allowlistedTenants: {
-      displayName: 'AllowlistedTenants';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,32 +23,20 @@ export namespace toggleGateAllowlist {
       nullable: false;
       type: 'timestamp';
     };
-    credentialFree: {
-      displayName: 'CredentialFree';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    defaultPolicy: {
-      displayName: 'DefaultPolicy';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    executionMode: {
-      displayName: 'ExecutionMode';
+    entityId: {
+      displayName: 'EntityId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    gateId: {
-      displayName: 'GateId';
+    executionMode: {
+      displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,16 +47,34 @@ export namespace toggleGateAllowlist {
       nullable: false;
       type: 'string';
     };
-    httpDisabled: {
-      displayName: 'HttpDisabled';
+    isAllowlisted: {
+      displayName: 'IsAllowlisted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    residentId: {
-      displayName: 'ResidentId';
+    lastToggledAt: {
+      displayName: 'LastToggledAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +92,30 @@ export namespace toggleGateAllowlist {
   };
 
   /**
-   * Add or remove a tenant ID from the gate's allowlist to control which tenants may execute the importer.
+   * Toggle the allowlist status of an ingest gate to permit or deny ingestion.
    */
   export interface Params {
-    readonly allowlistedTenants: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly credentialFree?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly defaultPolicy: ActionParam.PrimitiveType<'string'>;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gateId: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly httpDisabled: ActionParam.PrimitiveType<'boolean'>;
+    readonly isAllowlisted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly residentId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly lastToggledAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace toggleGateAllowlist {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Add or remove a tenant ID from the gate's allowlist to control which tenants may execute the importer.
+     * Toggle the allowlist status of an ingest gate to permit or deny ingestion.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: toggleGateAllowlist.Params,
@@ -132,29 +140,30 @@ export namespace toggleGateAllowlist {
 }
 
 /**
- * Add or remove a tenant ID from the gate's allowlist to control which tenants may execute the importer.
+ * Toggle the allowlist status of an ingest gate to permit or deny ingestion.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} allowlistedTenants
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"boolean">} [credentialFree]
- * @param {ActionParam.PrimitiveType<"string">} defaultPolicy
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} gateId
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} httpDisabled
- * @param {ActionParam.PrimitiveType<"string">} [residentId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isAllowlisted
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastToggledAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface toggleGateAllowlist extends ActionDefinition<toggleGateAllowlist.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'toggleGateAllowlist';
-    description: "Add or remove a tenant ID from the gate's allowlist to control which tenants may execute the importer.";
+    description: 'Toggle the allowlist status of an ingest gate to permit or deny ingestion.';
     displayName: 'Toggle Gate Allowlist';
     modifiedEntities: {
       IngestGate: {

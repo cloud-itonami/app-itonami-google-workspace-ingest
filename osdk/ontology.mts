@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-google-workspace-ingest under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,117 +128,23 @@ export const objWorkspaceTenant = defineObject({
   apiName: "WorkspaceTenant",
   displayName: "Workspace Tenant",
   pluralDisplayName: "Workspace Tenants",
-  description: "A single Google Workspace tenant that the importer actor is scoped to. Holds the admin consent grant and throttle budget.",
-  primaryKeyPropertyApiName: "tenantId",
-  titlePropertyApiName: "tenantId",
+  description: "A single Google Workspace tenant governed by one resident actor and one ingest gate.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    tenantId: str(),
-    displayName: str(),
+    entityId: str(),
+    tenantDomain: str(),
     adminConsentGranted: bool(),
-    throttleBudgetRemaining: int(),
-    lastSyncedAt: ts(),
-    residentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIngestStream = defineObject({
-  apiName: "IngestStream",
-  displayName: "Ingest Stream",
-  pluralDisplayName: "Ingest Streams",
-  description: "One of the three delta-tracking streams (mail, files, calendar) managed by the importer actor. Each stream has its own cursor semantics.",
-  primaryKeyPropertyApiName: "streamId",
-  titlePropertyApiName: "streamId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    streamId: str(),
-    apiEndpoint: str(),
-    cursorType: str(),
-    cursorExpired: bool(),
-    lastCursorAdvance: ts(),
-    tenantId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCursorState = defineObject({
-  apiName: "CursorState",
-  displayName: "Cursor State",
-  pluralDisplayName: "Cursor States",
-  description: "The persisted cursor value for a given ingest stream, including expiry tracking and re-read triggers.",
-  primaryKeyPropertyApiName: "cursorStateId",
-  titlePropertyApiName: "cursorStateId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    cursorStateId: str(),
-    cursorValue: str(),
-    expiryReason: str(),
-    requiresFullReread: bool(),
-    lastUpdated: ts(),
-    streamId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIngestGate = defineObject({
-  apiName: "IngestGate",
-  displayName: "Ingest Gate",
-  pluralDisplayName: "Ingest Gates",
-  description: "The deny-by-default gate that sits in front of the importer actor, controlling which tenants and streams are permitted to execute.",
-  primaryKeyPropertyApiName: "gateId",
-  titlePropertyApiName: "gateId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    gateId: str(),
-    defaultPolicy: str(),
-    allowlistedTenants: str(),
-    httpDisabled: bool(),
-    credentialFree: bool(),
-    residentId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIngestReceipt = defineObject({
-  apiName: "IngestReceipt",
-  displayName: "Ingest Receipt",
-  pluralDisplayName: "Ingest Receipts",
-  description: "A governance record produced after a successful stream sync, documenting coverage, cursor advancement, and timing.",
-  primaryKeyPropertyApiName: "receiptId",
-  titlePropertyApiName: "receiptId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    receiptId: str(),
-    recordsProcessed: int(),
-    coveragePercent: dbl(),
-    startedAt: ts(),
-    completedAt: ts(),
-    streamId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastProvisionedAt: ts(),
+    isicCode: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,29 +154,158 @@ export const objResidentActor = defineObject({
   apiName: "ResidentActor",
   displayName: "Resident Actor",
   pluralDisplayName: "Resident Actors",
-  description: "The single resident actor per tenant that runs the importer. Bots read from it but never execute it directly.",
-  primaryKeyPropertyApiName: "residentId",
-  titlePropertyApiName: "residentId",
+  description: "A per-tenant resident process that reads workspace data through the gate without sending HTTP or holding credentials.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    residentId: str(),
-    actorManifestRef: str(),
-    blueprintId: str(),
-    isicCode: str(),
-    active: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    actorLabel: str(),
+    isActive: bool(),
+    activatedAt: ts(),
+    deactivatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkTenantHasStreams = defineLink({
-  apiName: "tenantHasStreams",
+export const objIngestStream = defineObject({
+  apiName: "IngestStream",
+  displayName: "Ingest Stream",
+  pluralDisplayName: "Ingest Streams",
+  description: "One of the three cursor-tracked streams (mail, files, calendar) within a resident actor.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    streamKind: str(),
+    apiEndpoint: str(),
+    cursorExpiryMode: str(),
+    lastSyncedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCursorState = defineObject({
+  apiName: "CursorState",
+  displayName: "Cursor State",
+  pluralDisplayName: "Cursor States",
+  description: "The current cursor position for a single ingest stream, tracking incremental data retrieval.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cursorValue: str(),
+    isExpired: bool(),
+    expiredAt: ts(),
+    lastAdvancedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIngestGate = defineObject({
+  apiName: "IngestGate",
+  displayName: "Ingest Gate",
+  pluralDisplayName: "Ingest Gates",
+  description: "A deny-by-default gate controlling whether a resident actor may proceed with ingestion for a tenant.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    isAllowlisted: bool(),
+    lastToggledAt: ts(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIngestReceipt = defineObject({
+  apiName: "IngestReceipt",
+  displayName: "Ingest Receipt",
+  pluralDisplayName: "Ingest Receipts",
+  description: "An immutable record emitted after a successful ingest cycle, documenting what was processed.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    receiptDigest: str(),
+    itemsProcessed: int(),
+    emittedAt: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkTenantHasResident = defineLink({
+  apiName: "tenantHasResident",
   one: {
     object: objWorkspaceTenant,
+    metadata: {
+      apiName: "residentActors",
+      displayName: "residentActors",
+      pluralDisplayName: "residentActors",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objResidentActor,
+    metadata: {
+      apiName: "tenant",
+      displayName: "tenant",
+      pluralDisplayName: "tenant",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkResidentOwnsStreams = defineLink({
+  apiName: "residentOwnsStreams",
+  one: {
+    object: objResidentActor,
     metadata: {
       apiName: "ingestStreams",
       displayName: "ingestStreams",
@@ -237,17 +316,17 @@ export const linkTenantHasStreams = defineLink({
   toMany: {
     object: objIngestStream,
     metadata: {
-      apiName: "tenant",
-      displayName: "tenant",
-      pluralDisplayName: "tenant",
+      apiName: "residentActor",
+      displayName: "residentActor",
+      pluralDisplayName: "residentActor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "tenantId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkStreamHasCursorState = defineLink({
-  apiName: "streamHasCursorState",
+export const linkStreamTracksCursor = defineLink({
+  apiName: "streamTracksCursor",
   one: {
     object: objIngestStream,
     metadata: {
@@ -260,95 +339,118 @@ export const linkStreamHasCursorState = defineLink({
   toMany: {
     object: objCursorState,
     metadata: {
-      apiName: "stream",
-      displayName: "stream",
-      pluralDisplayName: "stream",
+      apiName: "ingestStream",
+      displayName: "ingestStream",
+      pluralDisplayName: "ingestStream",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "streamId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkStreamProducedReceipt = defineLink({
-  apiName: "streamProducedReceipt",
+export const linkTenantGuardedByGate = defineLink({
+  apiName: "tenantGuardedByGate",
   one: {
-    object: objIngestStream,
+    object: objWorkspaceTenant,
     metadata: {
-      apiName: "receipts",
-      displayName: "receipts",
-      pluralDisplayName: "receipts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objIngestReceipt,
-    metadata: {
-      apiName: "stream",
-      displayName: "stream",
-      pluralDisplayName: "stream",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "streamId",
-});
-
-export const linkResidentActorGatedBy = defineLink({
-  apiName: "residentActorGatedBy",
-  one: {
-    object: objResidentActor,
-    metadata: {
-      apiName: "gates",
-      displayName: "gates",
-      pluralDisplayName: "gates",
+      apiName: "ingestGates",
+      displayName: "ingestGates",
+      pluralDisplayName: "ingestGates",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objIngestGate,
     metadata: {
-      apiName: "residentActors",
-      displayName: "residentActors",
-      pluralDisplayName: "residentActors",
+      apiName: "tenant",
+      displayName: "tenant",
+      pluralDisplayName: "tenant",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "residentId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkResidentActorServesTenant = defineLink({
-  apiName: "residentActorServesTenant",
+export const linkResidentEmitsReceipt = defineLink({
+  apiName: "residentEmitsReceipt",
   one: {
     object: objResidentActor,
     metadata: {
-      apiName: "servedTenants",
-      displayName: "servedTenants",
-      pluralDisplayName: "servedTenants",
+      apiName: "ingestReceipts",
+      displayName: "ingestReceipts",
+      pluralDisplayName: "ingestReceipts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objIngestReceipt,
+    metadata: {
+      apiName: "residentActor",
+      displayName: "residentActor",
+      pluralDisplayName: "residentActor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "googleWorkspaceIngestToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "googleWorkspaceIngestGovernedRecords",
+      displayName: "googleWorkspaceIngestGovernedRecords",
+      pluralDisplayName: "googleWorkspaceIngestGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorkspaceTenant,
     metadata: {
-      apiName: "residentActors",
-      displayName: "residentActors",
-      pluralDisplayName: "residentActors",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "residentId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "googleWorkspaceIngestToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "googleWorkspaceIngestDomainItems",
+      displayName: "googleWorkspaceIngestDomainItems",
+      pluralDisplayName: "googleWorkspaceIngestDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkspaceTenant,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionAdvanceCursor = defineCreateObjectAction({
   objectType: objCursorState,
   apiName: "advance-cursor",
   displayName: "Advance Cursor",
-  description: "Advance the cursor value for a stream after a successful delta fetch, recording the new token and resetting expiry flags.",
+  description: "Advance the cursor value for an ingest stream after a successful incremental read.",
   status: "active",
   parameterConfiguration: {
-    cursorStateId: reqStr(),
+    entityId: reqStr(),
     cursorValue: reqStr(),
-    expiryReason: reqStr(),
-    requiresFullReread: reqBool(),
+    isExpired: reqBool(),
+    expiredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,51 +463,13 @@ export const actionMarkCursorExpired = defineCreateObjectAction({
   objectType: objCursorState,
   apiName: "mark-cursor-expired",
   displayName: "Mark Cursor Expired",
-  description: "Flag a cursor as expired when the API returns a 404 (too old), 410 (gone), or when a newStartPageToken is received.",
+  description: "Mark a cursor as expired, triggering a full replay on the next sync cycle.",
   status: "active",
   parameterConfiguration: {
-    cursorStateId: reqStr(),
+    entityId: reqStr(),
     cursorValue: reqStr(),
-    expiryReason: reqStr(),
-    requiresFullReread: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEmitIngestReceipt = defineCreateObjectAction({
-  objectType: objIngestReceipt,
-  apiName: "emit-ingest-receipt",
-  displayName: "Emit Ingest Receipt",
-  description: "Produce a governance receipt after a stream sync completes, recording records processed, coverage, and timing.",
-  status: "active",
-  parameterConfiguration: {
-    receiptId: reqStr(),
-    recordsProcessed: reqInt(),
-    coveragePercent: reqDbl(),
-    startedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionToggleGateAllowlist = defineCreateObjectAction({
-  objectType: objIngestGate,
-  apiName: "toggle-gate-allowlist",
-  displayName: "Toggle Gate Allowlist",
-  description: "Add or remove a tenant ID from the gate's allowlist to control which tenants may execute the importer.",
-  status: "active",
-  parameterConfiguration: {
-    gateId: reqStr(),
-    defaultPolicy: reqStr(),
-    allowlistedTenants: reqStr(),
-    httpDisabled: reqBool(),
+    isExpired: reqBool(),
+    expiredAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -418,13 +482,51 @@ export const actionDeactivateResident = defineCreateObjectAction({
   objectType: objResidentActor,
   apiName: "deactivate-resident",
   displayName: "Deactivate Resident",
-  description: "Mark a resident actor as inactive, halting all stream processing for its associated tenant.",
+  description: "Deactivate a resident actor, halting all ingest activity for its tenant.",
   status: "active",
   parameterConfiguration: {
-    residentId: reqStr(),
-    actorManifestRef: reqStr(),
-    blueprintId: reqStr(),
-    isicCode: reqStr(),
+    entityId: reqStr(),
+    actorLabel: reqStr(),
+    isActive: reqBool(),
+    activatedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionToggleGateAllowlist = defineCreateObjectAction({
+  objectType: objIngestGate,
+  apiName: "toggle-gate-allowlist",
+  displayName: "Toggle Gate Allowlist",
+  description: "Toggle the allowlist status of an ingest gate to permit or deny ingestion.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    isAllowlisted: reqBool(),
+    lastToggledAt: reqTs(),
+    statusLabel: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEmitIngestReceipt = defineCreateObjectAction({
+  objectType: objIngestReceipt,
+  apiName: "emit-ingest-receipt",
+  displayName: "Emit Ingest Receipt",
+  description: "Emit a new ingest receipt recording the outcome of a completed ingest cycle.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    receiptDigest: reqStr(),
+    itemsProcessed: reqInt(),
+    emittedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
