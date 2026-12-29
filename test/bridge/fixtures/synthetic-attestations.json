@@ -1,0 +1,9 @@
+{
+  "council-charter-attestation": true,
+  "tenant-consent-recorded": true,
+  "delegation-scope-is-read-only": true,
+  "no-platform-held-key-baseline": true,
+  "retention-policy-bound": true,
+  "murakumo-only-inference-baseline": true,
+  "append-only-gate-baseline": true
+}

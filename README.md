@@ -93,3 +93,55 @@ mutation が「捕まえた」に見える）。
   文字列が actor 自身の主張と同じ場所に並ぶ。`envelope-problems` は「予約 key を
   持たないこと」ではなく「**自分の key しか無いこと**」を見る。
 - **測っていない DID を名乗らない。**
+
+## Local-First TypeScript Bridge (`src/bridge/`, AWAI-4778 / AWAI-2963 / JUN-385)
+
+既存の deny-by-default Kotoba core（`src/google_workspace_ingest/`）と OSDK shell（`osdk/`）を一切緩めずに、2 アカウント（`personal` / `work`）の Gmail / Drive をローカル優先で取り込み、次の 3 系統を出力する型付き TypeScript CLI & adapter bridge を追加した。
+
+- **Multi-account cursor ledger** (`src/bridge/cursor.ts`): `personal` / `work` の Gmail `historyId` / `internalDate` と Drive `pageToken` を分離管理し、`(account, messageId, payloadHash)` で冪等重複排除する。未取得 stub / 中間 `nextPageToken` / 部分書込では cursor を進めず、`404` / `410` で `expired` + `resyncRequired: true` を記録する。
+- **Otegami envelope & Hozon attachment manifest** (`src/bridge/envelope.ts`): `cloud-itonami/app-itonami-mail-relay` PR #30 とバイト互換の `kotoba/envelope/v1`（X25519 + HKDF-SHA256 + AES-256-GCM、`mail-relay.store.v1`、`awai-email-inbound.v1`、CIDv1 raw `b...`）で暗号化バンドルと Hozon 添付 manifest を出力する。
+- **PII-minimized Manimani / Tayori triage extractor** (`src/bridge/triage.ts`): ルールベースで `category` / `senderDomain` / `senderOrg` / `deadline` / `unreadBody` / `requiresOwner` / `suggestedApp` / Kotoba-only `linearLinkCandidate` / `wsjf`（未計測は `null`、`0` にしない）を抽出し、本文・件名・送信者ローカルパート・トークンを平文出力しない。
+- **Local-only credential handles** (`src/bridge/credentials.ts`): `env://<VAR>`、`kagitaba://<fleet|personal>/<title>#<field>`、`fd://<n>` のみを受け付け、`--access-token` 等の argv 渡しや生トークンを fail-closed で拒否する（ADR-0093）。
+
+### コマンド
+
+```bash
+# Dry-run / VALIDATE_ONLY（既定 offline、書込ゼロ）
+pnpm run ingest:plan -- --fixture test/bridge/fixtures/synthetic-two-account.json \
+  --attestations test/bridge/fixtures/synthetic-attestations.json \
+  --recipient-pub <x25519-pub-b64url>
+
+# Gated offline sync / VALIDATE_AND_EXECUTE
+pnpm run ingest:sync -- --fixture test/bridge/fixtures/synthetic-two-account.json \
+  --attestations test/bridge/fixtures/synthetic-attestations.json \
+  --ledger .agent-output/cursor-ledger.json \
+  --out-dir .agent-output/ingest-out \
+  --recipient-pub <x25519-pub-b64url> \
+  --validation-digest <digest-from-plan>
+
+# Live read-only sync（明示 egress 許可 + OAuth handle が必要）
+pnpm run ingest:sync -- --live --allow-egress \
+  --attestations <attestations.json> \
+  --personal-oauth-handle env://GMAIL_OAUTH_ACCESS_TOKEN_PERSONAL \
+  --work-oauth-handle env://GMAIL_OAUTH_ACCESS_TOKEN_WORK \
+  --ledger .agent-output/cursor-ledger.json \
+  --out-dir .agent-output/ingest-out \
+  --recipient-pub <x25519-pub-b64url> \
+  --validation-digest <digest-from-plan>
+```
+
+### オーナー専用 OAuth セットアップ（未プロビジョニング時）
+
+Gmail / Drive OAuth クレデンシャル（`gmail.readonly` / `drive.readonly` のみ）は repo に置かず、ローカル Kagitaba vault または実行時環境変数にのみ配置する:
+
+```bash
+kagitaba put --compartment personal --title gmail-oauth-personal --field access-token
+kagitaba put --compartment fleet --title gmail-oauth-work --field access-token
+```
+
+### 検証
+
+```bash
+pnpm run check
+pnpm --dir osdk run check
+```

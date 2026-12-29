@@ -12,7 +12,7 @@
   (instance :gov/DocumentationArtifact :md/doc-1
     (:md/path "README.md")
     (:md/role :readme)
-    (:md/bytes 5563)
-    (:md/sha256 "2c1910a19b53a2ab5be99fed33ab4a872b24f9e02325665cac1089bb0bcaa68a"))
+    (:md/bytes 8984)
+    (:md/sha256 "48049d690ac10e86d9aa14bb94ee8c660a160456364860f7767d99633256fbbd"))
 
 )

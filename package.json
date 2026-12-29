@@ -1,0 +1,23 @@
+{
+  "name": "@itonami/google-workspace-ingest-bridge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "description": "Local-first typed TypeScript bridge extending cloud-itonami/app-itonami-google-workspace-ingest for 2-account Gmail and Drive ingest into encrypted Otegami envelopes, Hozon attachment manifests, and PII-minimized Manimani/Tayori triage records.",
+  "scripts": {
+    "ingest:plan": "node src/bridge/cli.ts plan",
+    "ingest:sync": "node src/bridge/cli.ts sync",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --test test/bridge/*.test.ts",
+    "test:osdk": "pnpm --dir osdk run check",
+    "check": "pnpm run typecheck && pnpm run build && pnpm run test"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.2",
+    "typescript": "5.9.3"
+  }
+}

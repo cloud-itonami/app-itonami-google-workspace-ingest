@@ -15,6 +15,20 @@
           "timeoutSec": 900
         }
       ]
+    },
+    {
+      "id": "bridge",
+      "workdir": ".",
+      "install": [
+        "pnpm install --frozen-lockfile --ignore-workspace"
+      ],
+      "steps": [
+        {
+          "id": "bridge-check",
+          "run": "pnpm run check",
+          "timeoutSec": 900
+        }
+      ]
     }
   ]
 }
