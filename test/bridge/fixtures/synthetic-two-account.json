@@ -1,0 +1,236 @@
+{
+  "schema": "itonami.gws-bridge.fixture.v1",
+  "accounts": {
+    "personal": {
+      "inboxId": "inbox_gws_personal_demo",
+      "gmail": {
+        "status": 200,
+        "body": {
+          "historyId": "1001",
+          "history": [
+            {
+              "id": "1000",
+              "messagesAdded": [
+                { "message": { "id": "m-pers-1", "threadId": "t-pers-cruise" } },
+                { "message": { "id": "m-pers-2", "threadId": "t-pers-social" } },
+                { "message": { "id": "m-pers-3", "threadId": "t-pers-news" } }
+              ],
+              "messagesDeleted": [
+                { "message": { "id": "m-pers-deleted-1" } }
+              ]
+            }
+          ]
+        },
+        "fetchedMessages": {
+          "m-pers-1": {
+            "id": "m-pers-1",
+            "threadId": "t-pers-cruise",
+            "labelIds": ["INBOX"],
+            "internalDate": "1798531200000",
+            "snippet": "SYNTHETIC_CRUISE_SNIPPET_CANARY_4778",
+            "payload": {
+              "mimeType": "multipart/mixed",
+              "headers": [
+                { "name": "Message-ID", "value": "<cruise-1@marina-cruise.example>" },
+                { "name": "From", "value": "Marina Demo <bookings@marina-cruise.example>" },
+                { "name": "To", "value": "owner-demo@example.invalid" },
+                { "name": "Subject", "value": "Marina Bay Sunset Cruise E-Ticket SYNTHETIC_CRUISE_SUBJ_CANARY_4778" },
+                { "name": "Date", "value": "Tue, 29 Dec 2026 08:00:00 +0000" }
+              ],
+              "parts": [
+                {
+                  "partId": "0",
+                  "mimeType": "text/plain",
+                  "body": {
+                    "data": "Qm9hcmRpbmcgY29uZmlybWVkLiBEZXBhcnR1cmU6IDIwMjctMDEtMTUgMDk6MzBaLiBTWU5USEVUSUNfQ1JVSVNFX0JPRFlfU0VDUkVUX0NBTkFSWV80Nzc4"
+                  }
+                }
+              ]
+            },
+            "attachments": [
+              {
+                "attachmentId": "att-cruise-pdf-1",
+                "filename": "boarding-pass.pdf",
+                "mimeType": "application/pdf",
+                "dataBase64url": "JVBERi0xLjQgU1lOVEhFVElDX0NSVUlTRV9QREZfQ0FOQVJZXzQ3NzgK"
+              }
+            ]
+          },
+          "m-pers-2": {
+            "id": "m-pers-2",
+            "threadId": "t-pers-social",
+            "labelIds": ["INBOX", "UNREAD"],
+            "internalDate": "1798534800000",
+            "snippet": "SYNTHETIC_LINKEDIN_SNIPPET_CANARY_4778",
+            "payload": {
+              "mimeType": "text/plain",
+              "headers": [
+                { "name": "Message-ID", "value": "<li-notice-1@linkedin.com>" },
+                { "name": "From", "value": "LinkedIn Notice <messages-noreply@linkedin.com>" },
+                { "name": "To", "value": "owner-demo@example.invalid" },
+                { "name": "Subject", "value": "You have 1 new connection SYNTHETIC_LINKEDIN_SUBJ_CANARY_4778" }
+              ],
+              "body": {
+                "data": "U29jaWFsIHVwZGF0ZTogU1lOVEhFVElDX0xJTktFRElOX0JPRFlfQ0FOQVJZXzQ3Nzg"
+              }
+            }
+          },
+          "m-pers-3": {
+            "id": "m-pers-3",
+            "threadId": "t-pers-news",
+            "labelIds": ["INBOX"],
+            "internalDate": "1798538400000",
+            "snippet": "SYNTHETIC_NEWSLETTER_CANARY_4778",
+            "payload": {
+              "mimeType": "text/plain",
+              "headers": [
+                { "name": "Message-ID", "value": "<digest-1@tech-digest.example>" },
+                { "name": "From", "value": "Tech Digest <digest@tech-digest.example>" },
+                { "name": "To", "value": "owner-demo@example.invalid" },
+                { "name": "Subject", "value": "Weekly Digest SYNTHETIC_NEWSLETTER_SUBJ_CANARY_4778" },
+                { "name": "List-Unsubscribe", "value": "<mailto:unsub@tech-digest.example>" }
+              ],
+              "body": {
+                "data": "TW9udGhseSByb3VuZHVwOiBTWU5USEVUSUNfTkVXU0xFVFRFUl9DQU5BUllfNDc3OA"
+              }
+            }
+          }
+        }
+      },
+      "drive": {
+        "status": 200,
+        "body": {
+          "newStartPageToken": "drive-pers-start-2",
+          "changes": [
+            {
+              "fileId": "drv-pers-1",
+              "file": {
+                "id": "drv-pers-1",
+                "name": "trip-itinerary.pdf",
+                "mimeType": "application/pdf",
+                "modifiedTime": "2026-12-29T08:05:00.000Z",
+                "size": "4096",
+                "sha256Checksum": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            },
+            {
+              "fileId": "drv-pers-removed",
+              "removed": true
+            }
+          ]
+        }
+      }
+    },
+    "work": {
+      "inboxId": "inbox_gws_work_demo",
+      "gmail": {
+        "status": 200,
+        "body": {
+          "historyId": "2001",
+          "history": [
+            {
+              "id": "2000",
+              "messagesAdded": [
+                { "message": { "id": "m-work-1", "threadId": "t-work-action" } },
+                { "message": { "id": "m-work-2", "threadId": "t-work-bill" } },
+                { "message": { "id": "m-work-3", "threadId": "t-work-sec" } }
+              ]
+            }
+          ]
+        },
+        "fetchedMessages": {
+          "m-work-1": {
+            "id": "m-work-1",
+            "threadId": "t-work-action",
+            "labelIds": ["INBOX", "UNREAD"],
+            "internalDate": "1798542000000",
+            "snippet": "SYNTHETIC_WORK_ACTION_CANARY_4778",
+            "payload": {
+              "mimeType": "text/plain",
+              "headers": [
+                { "name": "Message-ID", "value": "<action-1@partner-vendor.example>" },
+                { "name": "From", "value": "Vendor Ops <ops@partner-vendor.example>" },
+                { "name": "To", "value": "work-demo@example.invalid" },
+                { "name": "Subject", "value": "Action Required for AWAI-4778 SYNTHETIC_WORK_SUBJ_CANARY_4778" }
+              ],
+              "body": {
+                "data": "UGxlYXNlIHJldmlldyBBV0FJLTQ3NzggYnkgMjAyNy0wMS0yMC4gU1lOVEhFVElDX1dPUktfQUNUSU9OX0NBTkFSWV80Nzc4IHlhMjkuc3ludGhldGljX2NhbmFyeV90b2tlbl9uZXZlcl9sZWFrXzk5OTk5OTk5"
+              }
+            }
+          },
+          "m-work-2": {
+            "id": "m-work-2",
+            "threadId": "t-work-bill",
+            "labelIds": ["INBOX"],
+            "internalDate": "1798545600000",
+            "snippet": "SYNTHETIC_BILLING_CANARY_4778",
+            "payload": {
+              "mimeType": "multipart/mixed",
+              "headers": [
+                { "name": "Message-ID", "value": "<inv-1@cloud-infra.example>" },
+                { "name": "From", "value": "Billing <billing@cloud-infra.example>" },
+                { "name": "To", "value": "work-demo@example.invalid" },
+                { "name": "Subject", "value": "Invoice #2026-12 SYNTHETIC_BILLING_SUBJ_CANARY_4778" }
+              ],
+              "parts": [
+                {
+                  "partId": "0",
+                  "mimeType": "text/plain",
+                  "body": {
+                    "data": "SW52b2ljZSBwYXltZW50IGR1ZSAyMDI3LTAxLTMxLiBTWU5USEVUSUNfQklMTElOR19DQU5BUllfNDc3OA"
+                  }
+                }
+              ]
+            },
+            "attachments": [
+              {
+                "attachmentId": "att-invoice-pdf-1",
+                "filename": "invoice.pdf",
+                "mimeType": "application/pdf",
+                "dataBase64url": "JVBERi0xLjQgU1lOVEhFVElDX0lOVk9JQ0VfUERGLUNBTkFSWV80Nzc4Cg"
+              }
+            ]
+          },
+          "m-work-3": {
+            "id": "m-work-3",
+            "threadId": "t-work-sec",
+            "labelIds": ["INBOX", "UNREAD"],
+            "internalDate": "1798549200000",
+            "snippet": "SYNTHETIC_SECURITY_CANARY_4778",
+            "payload": {
+              "mimeType": "text/plain",
+              "headers": [
+                { "name": "Message-ID", "value": "<sec-1@vault-demo.example>" },
+                { "name": "From", "value": "Vault Security <security@vault-demo.example>" },
+                { "name": "To", "value": "work-demo@example.invalid" },
+                { "name": "Subject", "value": "Security alert: new sign-in SYNTHETIC_SECURITY_SUBJ_CANARY_4778" }
+              ],
+              "body": {
+                "data": "U2VjdXJpdHkgYWxlcnQ6IG5ldyBzaWduLWluIGRldGVjdGVkLiBTWU5USEVUSUNfU0VDVVJJVFlfQ0FOQVJZXzQ3Nzg"
+              }
+            }
+          }
+        }
+      },
+      "drive": {
+        "status": 200,
+        "body": {
+          "newStartPageToken": "drive-work-start-2",
+          "changes": [
+            {
+              "fileId": "drv-work-1",
+              "file": {
+                "id": "drv-work-1",
+                "name": "invoice-summary.json",
+                "mimeType": "application/json",
+                "modifiedTime": "2026-12-29T08:10:00.000Z",
+                "size": "1280",
+                "sha256Checksum": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

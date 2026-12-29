@@ -4,3 +4,7 @@ node_modules/
 
 # nbb dependency cache -- a build artifact, not source
 .nbb/
+
+# Bridge build and local runtime outputs
+dist/
+.agent-output/
